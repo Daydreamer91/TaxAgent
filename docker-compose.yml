@@ -1,0 +1,20 @@
+services:
+  taxagent:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: taxagent-demo:latest
+    container_name: taxagent-demo
+    restart: unless-stopped
+    ports:
+      - "${TAXAGENT_PORT:-8000}:8000"
+    environment:
+      TAXAGENT_STORAGE_DIR: /app/storage
+      TAXAGENT_JWT_SECRET: ${TAXAGENT_JWT_SECRET:?请先复制 .env.example 为 .env 并设置 TAXAGENT_JWT_SECRET}
+      TAXAGENT_TOKEN_MINUTES: ${TAXAGENT_TOKEN_MINUTES:-480}
+    volumes:
+      - taxagent_storage:/app/storage
+
+volumes:
+  taxagent_storage:
+    name: taxagent_storage

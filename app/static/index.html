@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>慧税通 · 多 Agent 税务工作台（演示）</title>
+  <link rel="icon" href="/favicon.ico" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <!-- 登录页 -->
+  <div id="loginView" class="login-view">
+    <div class="login-card">
+      <div class="login-brand">
+        <div class="brand-mark">
+          <svg viewBox="0 0 64 64" width="44" height="44" aria-hidden="true">
+            <rect width="64" height="64" rx="16" fill="rgba(255,255,255,.12)"/>
+            <path d="M18 22h28M18 32h20M18 42h24" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+            <circle cx="46" cy="42" r="7" fill="#fbbf24"/>
+            <path d="M43 42l2.2 2.2L49.5 40" stroke="#14213d" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <div>
+            <div class="brand-name">慧税通</div>
+            <div class="brand-sub">Multi-Agent Tax Workspace</div>
+          </div>
+        </div>
+        <h1>小微企业季度报税<br/>多 Agent 全链路演示</h1>
+        <p class="login-lead">一句话发起「算税 + 生成申报表」，看它如何被 4 张子图、28 个节点一步步办完。</p>
+        <ul class="login-points">
+          <li><span class="pt-ico">01</span><div><b>45ms 级意图分流</b><small>轻量 INT8 模型判断是问答、算税还是复合申报</small></div></li>
+          <li><span class="pt-ico">02</span><div><b>Skills 按需披露 + Send 并发算税</b><small>规则包用到才加载，公式下沉到确定性 Python 节点</small></div></li>
+          <li><span class="pt-ico">03</span><div><b>风控命中自动回退重算</b><small>税负率异常 → 条件边回退 → 进项转出 → 重出申报表</small></div></li>
+          <li><span class="pt-ico">04</span><div><b>HITL 挂起，次日也能接着跑</b><small>interrupt() 持久化断点，人工同意后幂等提交不重复报税</small></div></li>
+        </ul>
+        <div class="login-note">演示数据全部为合成的虚拟企业；不会向真实税务机关提交任何数据。</div>
+      </div>
+      <div class="login-form-wrap">
+        <div class="login-form-head">
+          <span class="eyebrow">DEMO ACCESS</span>
+          <h2>登录演示环境</h2>
+          <p>选择演示账号即可体验多租户隔离：两个账号互相看不到对方的企业与任务。</p>
+        </div>
+        <form id="loginForm" autocomplete="off">
+          <label class="field">
+            <span>账号</span>
+            <input id="loginUsername" type="text" placeholder="例如 acme" required />
+          </label>
+          <label class="field">
+            <span>密码</span>
+            <input id="loginPassword" type="password" placeholder="演示密码 demo123" required />
+          </label>
+          <div id="loginError" class="form-error hidden"></div>
+          <button type="submit" class="btn btn-primary btn-block" id="loginBtn">进入工作台</button>
+        </form>
+        <div class="demo-accounts">
+          <div class="demo-accounts-title">快捷填入演示账号</div>
+          <button type="button" class="demo-account" data-user="acme" data-pass="demo123">
+            <span class="acct-avatar">甲</span>
+            <span class="acct-info"><b>演示会计·甲</b><small>tenant_acme · 2 家企业（含低税负回退样例）</small></span>
+            <span class="acct-arrow">→</span>
+          </button>
+          <button type="button" class="demo-account" data-user="beta" data-pass="demo123">
+            <span class="acct-avatar alt">乙</span>
+            <span class="acct-info"><b>演示会计·乙</b><small>tenant_beta · 1 家企业（含缓存降级样例）</small></span>
+            <span class="acct-arrow">→</span>
+          </button>
+        </div>
+        <div class="login-foot">JWT 鉴权 · 租户级数据隔离 · SSE 实时事件流</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 主应用 -->
+  <div id="appView" class="app-shell hidden">
+    <aside class="sidebar">
+      <div class="side-brand">
+        <div class="side-logo">慧</div>
+        <div>
+          <div class="side-brand-name">慧税通</div>
+          <div class="side-brand-sub">多 Agent 税务工作台</div>
+        </div>
+      </div>
+
+      <div class="side-user">
+        <div class="avatar" id="userAvatar">甲</div>
+        <div class="side-user-info">
+          <b id="userDisplayName">—</b>
+          <small id="userTenantName">—</small>
+        </div>
+      </div>
+
+      <div class="side-section">
+        <div class="side-section-title"><span>我的企业</span><span class="count" id="enterpriseCount">0</span></div>
+        <div id="enterpriseList" class="enterprise-list"></div>
+      </div>
+
+      <div class="side-section threads-section">
+        <div class="side-section-title"><span>最近任务</span><button class="link-btn" id="refreshThreadsBtn" type="button">刷新</button></div>
+        <div id="threadList" class="thread-list"></div>
+      </div>
+
+      <div class="side-foot">
+        <div class="sse-status"><span id="sseDot" class="sse-dot"></span><span id="sseLabel">事件流未连接</span></div>
+        <button class="logout-btn" id="logoutBtn" type="button">退出登录</button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <h1>季度报税全链路 <span class="demo-tag">DEMO</span></h1>
+          <p class="topbar-sub">Orchestrator 总控 + 4 张 LangGraph 子图 · 28 个节点 · 确定性算税 · HITL 断点续跑</p>
+        </div>
+        <div class="topbar-right">
+          <div class="tech-pills">
+            <span class="pill">LangGraph</span>
+            <span class="pill">FastMCP</span>
+            <span class="pill">SSE</span>
+            <span class="pill">SQLite Checkpoint</span>
+          </div>
+          <div class="thread-badge" id="currentThreadBadge" title="当前线程 ID">未选择任务</div>
+        </div>
+      </header>
+
+      <section class="workspace">
+        <div class="col-left">
+          <div class="panel prompt-panel">
+            <div class="panel-head">
+              <div><b>发起业务请求</b><span class="panel-sub">自然语言输入，总控自动分流</span></div>
+              <span class="panel-kicker">01 / REQUEST</span>
+            </div>
+            <textarea id="messageInput" rows="2" placeholder="例如：帮我算一下申税示例科技这季度的增值税和企业所得税，没问题就直接生成申报表。"></textarea>
+            <div class="chip-row" id="promptChips"></div>
+            <div class="prompt-actions">
+              <span class="send-hint" id="sendHint">Ctrl / ⌘ + Enter 快速发送</span>
+              <button class="btn btn-primary" id="sendBtn" type="button"><span class="btn-spinner hidden" id="sendSpinner"></span><span id="sendBtnLabel">发送并执行</span></button>
+            </div>
+          </div>
+
+          <div class="panel result-panel">
+            <div id="resultEmpty" class="empty-state">
+              <div class="empty-illustration">
+                <svg viewBox="0 0 120 90" width="150" height="112" aria-hidden="true">
+                  <rect x="12" y="16" width="96" height="58" rx="12" fill="#eef4ff" stroke="#c7d7fe" stroke-width="2"/>
+                  <path d="M30 34h38M30 46h60M30 58h46" stroke="#93b4fb" stroke-width="4" stroke-linecap="round"/>
+                  <circle cx="92" cy="30" r="12" fill="#fbbf24"/>
+                  <path d="M87 30l3.5 3.5L97 26" stroke="#162033" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </div>
+              <h3>还没有执行中的任务</h3>
+              <p>从上方选一个示例提示词，或直接输入你的报税需求。<br/>点击「发送并执行」后，右侧会实时点亮经过的每一个节点。</p>
+            </div>
+            <div id="resultContent" class="hidden"></div>
+          </div>
+        </div>
+
+        <div class="col-right">
+          <div class="panel pipeline-panel">
+            <div class="panel-head">
+              <div><b>LangGraph 执行流水</b><span class="panel-sub">点击节点可查看说明与最近事件</span></div>
+              <span class="panel-kicker" id="pipelineKicker">28 NODES</span>
+            </div>
+            <div id="pipelineGroups" class="pipeline-groups"></div>
+          </div>
+
+          <div class="panel metrics-panel">
+            <div class="panel-head"><div><b>运行观测</b><span class="panel-sub">实时更新</span></div><span class="panel-kicker">METRICS</span></div>
+            <div class="metrics-grid" id="metricsGrid"></div>
+          </div>
+
+          <div class="panel log-panel">
+            <div class="panel-head"><div><b>实时事件流</b><span class="panel-sub">SSE 节点事件</span></div><span class="panel-kicker" id="logCount">0 EVENTS</span></div>
+            <div id="logList" class="log-list"><div class="log-empty">等待事件…</div></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toastHost" class="toast-host"></div>
+  <div id="nodeTip" class="node-tip hidden"></div>
+  <script src="/static/app.js"></script>
+</body>
+</html>

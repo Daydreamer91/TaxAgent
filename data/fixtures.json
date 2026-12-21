@@ -1,0 +1,186 @@
+{
+  "_note": "演示用合成数据。企业、纳税人识别号、金额均为虚构，仅用于跑通多 Agent 流程，不构成任何真实申报或税务意见。",
+  "demo_period": "2026Q3",
+  "tenants": [
+    {"tenant_id": "tenant_acme", "name": "上海慧税代账一部（演示）"},
+    {"tenant_id": "tenant_beta", "name": "杭州慧税代账二部（演示）"}
+  ],
+  "users": [
+    {"username": "acme", "password": "demo123", "tenant_id": "tenant_acme", "display_name": "演示会计·甲", "role": "tax_accountant"},
+    {"username": "acme_sup", "password": "demo123", "tenant_id": "tenant_acme", "display_name": "演示主管·甲", "role": "supervisor"},
+    {"username": "beta", "password": "demo123", "tenant_id": "tenant_beta", "display_name": "演示会计·乙", "role": "tax_accountant"},
+    {"username": "beta_sup", "password": "demo123", "tenant_id": "tenant_beta", "display_name": "演示主管·乙", "role": "supervisor"}
+  ],
+  "enterprises": [
+    {
+      "id": "ent_acme_001",
+      "tenant_id": "tenant_acme",
+      "name": "申税示例科技有限公司",
+      "alias": "申税示例",
+      "taxpayer_id": "91310000MA1DEMO01X",
+      "industry": "软件和信息技术服务业",
+      "vat_type": "general",
+      "small_low_profit": true,
+      "employees": 45,
+      "total_assets": 8000000,
+      "tax_period": "2026Q3",
+      "vat_burden_warn": 0.025,
+      "address_region": "市区"
+    },
+    {
+      "id": "ent_acme_002",
+      "tenant_id": "tenant_acme",
+      "name": "沪盈低税负商贸有限公司",
+      "alias": "沪盈",
+      "taxpayer_id": "91310000MA1DEMO02X",
+      "industry": "批发和零售业",
+      "vat_type": "general",
+      "small_low_profit": true,
+      "employees": 20,
+      "total_assets": 5000000,
+      "tax_period": "2026Q3",
+      "vat_burden_warn": 0.007,
+      "address_region": "市区"
+    },
+    {
+      "id": "ent_beta_001",
+      "tenant_id": "tenant_beta",
+      "name": "杭城小铺商贸有限公司",
+      "alias": "杭城小铺",
+      "taxpayer_id": "91330000MA1DEMO03X",
+      "industry": "批发和零售业",
+      "vat_type": "general",
+      "small_low_profit": true,
+      "employees": 15,
+      "total_assets": 3000000,
+      "tax_period": "2026Q3",
+      "vat_burden_warn": 0.01,
+      "address_region": "市区"
+    }
+  ],
+  "taxpayer_profiles": [
+    {
+      "enterprise_id": "ent_acme_001",
+      "tenant_id": "tenant_acme",
+      "tags": ["一般纳税人", "小型微利企业", "软件和信息技术服务业", "连续按期申报"],
+      "notes": "历史税负稳定在 3.5% 左右；进项结构以云服务、设备采购和技术咨询为主。"
+    },
+    {
+      "enterprise_id": "ent_acme_002",
+      "tenant_id": "tenant_acme",
+      "tags": ["一般纳税人", "小型微利企业", "批发和零售业", "本期进项异常偏高"],
+      "notes": "往期增值税税负约 1.1%；本期进项发票金额明显高于收入增幅，需关注进项转出事项。"
+    },
+    {
+      "enterprise_id": "ent_beta_001",
+      "tenant_id": "tenant_beta",
+      "tags": ["一般纳税人", "小型微利企业", "批发和零售业"],
+      "notes": "小微企业，季度收入规模较小，历史申报无异常。"
+    }
+  ],
+  "historical_filings": [
+    {"id": "HF-001", "tenant_id": "tenant_acme", "enterprise_id": "ent_acme_001", "period": "2026Q1", "revenue": 2200000, "vat_payable": 80000, "vat_burden": 0.03636, "cit_payable": 24000, "filed_at": "2026-04-12"},
+    {"id": "HF-002", "tenant_id": "tenant_acme", "enterprise_id": "ent_acme_001", "period": "2026Q2", "revenue": 2350000, "vat_payable": 84000, "vat_burden": 0.03574, "cit_payable": 25500, "filed_at": "2026-07-10"},
+    {"id": "HF-003", "tenant_id": "tenant_acme", "enterprise_id": "ent_acme_002", "period": "2026Q1", "revenue": 1900000, "vat_payable": 21000, "vat_burden": 0.01105, "cit_payable": 11000, "filed_at": "2026-04-13"},
+    {"id": "HF-004", "tenant_id": "tenant_acme", "enterprise_id": "ent_acme_002", "period": "2026Q2", "revenue": 2050000, "vat_payable": 22500, "vat_burden": 0.01098, "cit_payable": 12000, "filed_at": "2026-07-11"},
+    {"id": "HF-005", "tenant_id": "tenant_beta", "enterprise_id": "ent_beta_001", "period": "2026Q2", "revenue": 760000, "vat_payable": 9600, "vat_burden": 0.01263, "cit_payable": 6200, "filed_at": "2026-07-09"}
+  ],
+  "benchmarks": {
+    "软件和信息技术服务业": {"warn_vat_burden": 0.025, "avg_vat_burden": 0.036, "source": "演示行业基准（合成数据）"},
+    "批发和零售业": {"warn_vat_burden": 0.007, "avg_vat_burden": 0.015, "source": "演示行业基准（合成数据）"}
+  },
+  "financials": {
+    "ent_acme_001": {
+      "period": "2026Q3",
+      "faults": {
+        "erp": {"primary": "fail_once", "backup": "ok"},
+        "invoice": {"primary": "ok"}
+      },
+      "erp": {
+        "revenue": 2500000, "cost": 1200000,
+        "selling_expense": 250000, "admin_expense": 470000, "other_expense": 80000,
+        "expenses_total": 800000, "entertainment_expense": 60000, "fines_expense": 0,
+        "prior_vat_credit": 0
+      },
+      "invoice": {
+        "output_invoices": [
+          {"id": "OUT-001", "counterparty": "华东客户A", "item": "软件技术服务", "category": "services", "amount": 1600000, "rate": 0.06, "tax": 96000},
+          {"id": "OUT-002", "counterparty": "华东客户B", "item": "软件技术服务", "category": "services", "amount": 500000, "rate": 0.06, "tax": 30000},
+          {"id": "OUT-003", "counterparty": "华南客户C", "item": "智能硬件销售", "category": "goods", "amount": 400000, "rate": 0.13, "tax": 52000}
+        ],
+        "input_invoices": [
+          {"id": "IN-001", "seller": "云服务商", "item": "云服务器租赁", "category": "services", "amount": 600000, "rate": 0.06, "tax": 36000, "deductible": true},
+          {"id": "IN-002", "seller": "设备供应商", "item": "办公服务器", "category": "goods", "amount": 300000, "rate": 0.13, "tax": 39000, "deductible": true},
+          {"id": "IN-003", "seller": "咨询公司", "item": "技术咨询", "category": "services", "amount": 100000, "rate": 0.06, "tax": 6000, "deductible": true},
+          {"id": "IN-004", "seller": "物业公司", "item": "办公场地服务", "category": "services", "amount": 100000, "rate": 0.06, "tax": 6000, "deductible": true}
+        ]
+      },
+      "keyword": {
+        "erp": {"revenue": 2500000, "cost": 1200000, "expenses_total": 800000, "entertainment_expense": 60000, "fines_expense": 0, "prior_vat_credit": 0},
+        "invoice": {"output_tax_total": 178000, "input_tax_total": 87000, "entertainment_input_tax": 0, "output_amount_total": 2500000, "input_amount_total": 1100000, "invoice_count": 7}
+      }
+    },
+    "ent_acme_002": {
+      "period": "2026Q3",
+      "faults": {
+        "erp": {"primary": "always_fail", "backup": "ok"},
+        "invoice": {"primary": "ok"}
+      },
+      "erp": {
+        "revenue": 2000000, "cost": 1600000,
+        "selling_expense": 60000, "admin_expense": 180000, "other_expense": 10000,
+        "expenses_total": 250000, "entertainment_expense": 100000, "fines_expense": 5000,
+        "prior_vat_credit": 0
+      },
+      "invoice": {
+        "output_invoices": [
+          {"id": "OUT-101", "counterparty": "下游经销商A", "item": "日用百货批发", "category": "goods", "amount": 1200000, "rate": 0.13, "tax": 156000},
+          {"id": "OUT-102", "counterparty": "下游经销商B", "item": "日用百货批发", "category": "goods", "amount": 800000, "rate": 0.13, "tax": 104000}
+        ],
+        "input_invoices": [
+          {"id": "IN-101", "seller": "上游供应商A", "item": "采购库存商品", "category": "goods", "amount": 1500000, "rate": 0.13, "tax": 195000, "deductible": true},
+          {"id": "IN-102", "seller": "物流公司", "item": "运输服务", "category": "transport", "amount": 200000, "rate": 0.09, "tax": 18000, "deductible": true},
+          {"id": "IN-103", "seller": "服务商B", "item": "仓储服务", "category": "services", "amount": 300000, "rate": 0.06, "tax": 18000, "deductible": true},
+          {"id": "IN-104", "seller": "包装材料厂", "item": "包装材料", "category": "goods", "amount": 100000, "rate": 0.13, "tax": 13000, "deductible": true},
+          {"id": "IN-105", "seller": "餐饮招待商户", "item": "业务招待餐饮", "category": "entertainment", "amount": 200000, "rate": 0.06, "tax": 12000, "deductible": true, "note": "已勾选抵扣，待核查是否应作进项税额转出"}
+        ]
+      },
+      "keyword": {
+        "erp": {"revenue": 2000000, "cost": 1600000, "expenses_total": 250000, "entertainment_expense": 100000, "fines_expense": 5000, "prior_vat_credit": 0},
+        "invoice": {"output_tax_total": 260000, "input_tax_total": 256000, "entertainment_input_tax": 12000, "output_amount_total": 2000000, "input_amount_total": 2300000, "invoice_count": 7}
+      }
+    },
+    "ent_beta_001": {
+      "period": "2026Q3",
+      "faults": {
+        "erp": {"primary": "always_fail", "backup": "always_fail"},
+        "invoice": {"primary": "always_fail", "backup": "always_fail"}
+      },
+      "erp": {
+        "revenue": 800000, "cost": 520000,
+        "selling_expense": 50000, "admin_expense": 120000, "other_expense": 10000,
+        "expenses_total": 180000, "entertainment_expense": 40000, "fines_expense": 0,
+        "prior_vat_credit": 0
+      },
+      "invoice": {
+        "output_invoices": [
+          {"id": "OUT-201", "counterparty": "本地商超A", "item": "日用品批发", "category": "goods", "amount": 500000, "rate": 0.13, "tax": 65000},
+          {"id": "OUT-202", "counterparty": "本地商超B", "item": "日用品批发", "category": "goods", "amount": 300000, "rate": 0.13, "tax": 39000}
+        ],
+        "input_invoices": [
+          {"id": "IN-201", "seller": "供应商甲", "item": "采购商品", "category": "goods", "amount": 600000, "rate": 0.13, "tax": 78000, "deductible": true},
+          {"id": "IN-202", "seller": "供应商乙", "item": "采购商品", "category": "goods", "amount": 100000, "rate": 0.13, "tax": 13000, "deductible": true},
+          {"id": "IN-203", "seller": "配送公司", "item": "配送服务", "category": "services", "amount": 50000, "rate": 0.06, "tax": 3000, "deductible": true}
+        ]
+      },
+      "keyword": {
+        "erp": {"revenue": 800000, "cost": 520000, "expenses_total": 180000, "entertainment_expense": 40000, "fines_expense": 0, "prior_vat_credit": 0},
+        "invoice": {"output_tax_total": 104000, "input_tax_total": 94000, "entertainment_input_tax": 0, "output_amount_total": 800000, "input_amount_total": 750000, "invoice_count": 5}
+      }
+    }
+  },
+  "upstream_cache": [
+    {"tenant_id": "tenant_beta", "enterprise_id": "ent_beta_001", "period": "2026Q3", "source": "erp", "payload": {"revenue": 800000, "cost": 520000, "selling_expense": 50000, "admin_expense": 120000, "other_expense": 10000, "expenses_total": 180000, "entertainment_expense": 40000, "fines_expense": 0, "prior_vat_credit": 0}, "cached_at": "2026-10-08T02:00:00+08:00"},
+    {"tenant_id": "tenant_beta", "enterprise_id": "ent_beta_001", "period": "2026Q3", "source": "invoice", "payload": {"output_invoices": [{"id": "OUT-201", "counterparty": "本地商超A", "item": "日用品批发", "category": "goods", "amount": 500000, "rate": 0.13, "tax": 65000}, {"id": "OUT-202", "counterparty": "本地商超B", "item": "日用品批发", "category": "goods", "amount": 300000, "rate": 0.13, "tax": 39000}], "input_invoices": [{"id": "IN-201", "seller": "供应商甲", "item": "采购商品", "category": "goods", "amount": 600000, "rate": 0.13, "tax": 78000, "deductible": true}, {"id": "IN-202", "seller": "供应商乙", "item": "采购商品", "category": "goods", "amount": 100000, "rate": 0.13, "tax": 13000, "deductible": true}, {"id": "IN-203", "seller": "配送公司", "item": "配送服务", "category": "services", "amount": 50000, "rate": 0.06, "tax": 3000, "deductible": true}]}, "cached_at": "2026-10-08T02:05:00+08:00"}
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "skill": "surtax_reduction",
+  "version": "demo-2026.10",
+  "tax_type": "surtax",
+  "rates": {
+    "city_maintenance": 0.07,
+    "education_surcharge": 0.03,
+    "local_education_surcharge": 0.02
+  },
+  "reduction": {
+    "eligible": ["small_low_profit", "small_scale_taxpayer", "individual_business"],
+    "rate": 0.5,
+    "effective_to": "2027-12-31"
+  },
+  "rules": {
+    "formula": "附加税费 = 应纳增值税 × (7% + 3% + 2%) × 减征比例（小型微利企业为 50%）"
+  }
+}

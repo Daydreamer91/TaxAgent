@@ -1,0 +1,36 @@
+# Python / 本地环境
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# IDE / 系统
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# 环境变量与日志
+.env
+.env.*
+!.env.example
+*.log
+_uvicorn.log
+
+# 本地运行数据（首次启动会由 fixtures 自动重建）
+data/business.db
+data/business.db-*
+data/checkpoints.db
+data/checkpoints.db-*
+data/_devtest*/
+data/_devtest2*/
+
+# 工具目录
+.workbuddy/
+
+# 开发期探针（本地保留，不发布）
+_probe*.py
+_run_dev*.py

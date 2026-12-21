@@ -1,0 +1,25 @@
+{
+  "skill": "cit_small_low_profit",
+  "version": "demo-2026.10",
+  "tax_type": "cit",
+  "thresholds": {
+    "small_low_profit_taxable_income_max": 3000000,
+    "small_low_profit_employees_max": 300,
+    "small_low_profit_assets_max": 50000000
+  },
+  "rates": {
+    "statutory": 0.25,
+    "small_low_profit_inclusion": 0.25,
+    "small_low_profit_rate": 0.20,
+    "small_low_profit_effective": 0.05
+  },
+  "adjustments": {
+    "entertainment_deduction_rate": 0.60,
+    "entertainment_revenue_cap": 0.005,
+    "fines_non_deductible": true
+  },
+  "rules": {
+    "taxable_income_formula": "应纳税所得额 = 营业收入 - 营业成本 - 期间费用 - 税金及附加 + 纳税调整增加额",
+    "surtax_deduction": "城市维护建设税、教育费附加、地方教育附加计入税金及附加，可在企业所得税前扣除"
+  }
+}

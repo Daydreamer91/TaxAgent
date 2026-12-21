@@ -1,0 +1,13 @@
+{
+  "skill": "vat_general_taxpayer",
+  "version": "demo-2026.10",
+  "tax_type": "vat",
+  "rates": {"goods": 0.13, "services": 0.06, "transport": 0.09, "real_estate": 0.09},
+  "non_deductible_categories": ["entertainment", "personal_consumption", "collective_welfare"],
+  "strict_transfer_out_categories": ["entertainment"],
+  "rules": {
+    "formula": "应纳增值税 = 销项税额 - (已抵扣进项税额 - 进项税额转出) - 上期留抵税额，负数结转下期留抵",
+    "entertainment_rule": "业务招待取得的餐饮服务进项不得抵扣，已抵扣的应作进项税额转出",
+    "burden_formula": "增值税税负率 = 本期应纳增值税 / 本期不含税营业收入"
+  }
+}

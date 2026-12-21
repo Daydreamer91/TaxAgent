@@ -1,0 +1,20 @@
+{
+  "skill": "risk_audit",
+  "version": "demo-2026.10",
+  "scoring": {"high": 40, "medium": 15, "low": 5},
+  "risk_rules": {
+    "VAT_BURDEN_LOW": {"severity": "high", "score": 40},
+    "INPUT_TRANSFER_OUT_MISSING": {"severity": "high", "score": 30},
+    "RECONCILIATION_FAILED": {"severity": "high", "score": 40},
+    "CIT_RATE_ABNORMAL": {"severity": "high", "score": 30},
+    "DATA_DEGRADED_CACHE": {"severity": "medium", "score": 15},
+    "DATA_DEGRADED_KEYWORD": {"severity": "high", "score": 25},
+    "REVENUE_INVOICE_MISMATCH": {"severity": "medium", "score": 15},
+    "HISTORY_BURDEN_DROP": {"severity": "medium", "score": 10}
+  },
+  "decision": {
+    "risk_score_high": 60,
+    "max_auto_loopbacks": 1,
+    "loopback_action": "entertainment_transfer_out"
+  }
+}
