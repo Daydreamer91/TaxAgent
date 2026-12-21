@@ -269,38 +269,6 @@ curl -s -X POST http://127.0.0.1:8000/api/invoices/calculate \
 
 ---
 
-## 9. GitHub 发布与 Docker 部署
-
-已补齐以下部署文件：
-
-| 文件 | 作用 |
-|---|---|
-| `.gitignore` | 忽略 `.venv`、`.env`、日志、本地 SQLite 库、IDE 配置等，避免把运行数据推到 GitHub |
-| `.dockerignore` | 缩小构建上下文，避免把虚拟环境、本地数据库和开发探针打进镜像 |
-| `Dockerfile` | Python 3.12-slim 镜像；非 root 运行；依赖层缓存；健康检查；单 worker 启动 |
-| `docker-compose.yml` | 一条命令构建并启动；端口映射；JWT 密钥注入；运行数据挂命名卷 |
-| `.env.example` | 环境变量模板，复制为 `.env` 后填写 |
-
-### 9.1 发布到 GitHub
-
-```bat
-cd /d D:\TaxAgent
-git init
-git add .
-git status
-:: 确认待提交列表里没有 .venv / .env / data\business.db / data\checkpoints.db / _uvicorn.log
-git commit -m "feat: 慧税通多 Agent 税务申报 Demo"
-git branch -M main
-git remote add origin https://github.com/<你的账号>/<仓库名>.git
-git push -u origin main
-```
-
-公开发布前还需要注意：
-
-- **选许可证**：仓库目前没有 `LICENSE`，公开前按需要补 MIT / Apache-2.0 等。
-- **别提交真实数据**：仓库里的企业、税号、金额、发票全部是合成数据；上传真实发票前先确认仓库是私有还是公开。
-- **修改演示账号/密码**：`demo123` 仅用于本地演示；公开部署时至少改密码，或把服务放在登录/内网网关之后。
-- **CI 可选**：可以加 GitHub Actions，在 Ubuntu + Python 3.12 上安装 `requirements.txt`，启动服务后跑 `smoke_test.py`。
 
 ### 9.2 Docker 运行
 
